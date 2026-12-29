@@ -2,6 +2,7 @@ import ast
 import io
 import json
 import os
+import shutil
 import subprocess
 import tokenize
 import tomllib
@@ -9,7 +10,18 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = {"data", "model", "training", "geometry", "validation", "reasoning"}
+WRITER_ROLES = {"data", "model", "training", "geometry"}
+READONLY_ROLES = {"validation", "reasoning"}
+ROLES = WRITER_ROLES | READONLY_ROLES
+CONFIG_KEYS = {"model", "model_reasoning_effort", "developer_instructions"}
+AGENT_KEYS = {
+    "name",
+    "description",
+    "model",
+    "model_reasoning_effort",
+    "sandbox_mode",
+    "developer_instructions",
+}
 
 
 class FleetTests(unittest.TestCase):
@@ -77,9 +89,21 @@ class FleetTests(unittest.TestCase):
         config = tomllib.loads(
             (ROOT / ".codex/config.toml").read_text(encoding="utf-8")
         )
+        self.assertEqual(set(config.keys()), CONFIG_KEYS)
         self.assertEqual(config["model"], "gpt-6-luna")
         self.assertEqual(config["model_reasoning_effort"], "medium")
         policy = config["developer_instructions"]
+        for marker in (
+            "Wave 0",
+            "Wave 1",
+            "Wave 2",
+            "Wave 3",
+            "deterministic checks",
+            "done check",
+            "Only the coordinator dispatches veupov_reasoning",
+        ):
+            self.assertIn(marker, policy)
+
         self.assertEqual(
             {path.stem for path in (ROOT / ".codex/agents").glob("*.toml")},
             {f"veupov_{role}" for role in ROLES},
@@ -89,9 +113,11 @@ class FleetTests(unittest.TestCase):
             with self.subTest(agent=name):
                 path = ROOT / ".codex/agents" / f"{name}.toml"
                 agent = tomllib.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(set(agent.keys()), AGENT_KEYS)
                 self.assertEqual(agent["name"], name)
                 self.assertTrue(agent["description"].strip())
-                self.assertTrue(agent["developer_instructions"].strip())
+                instructions = agent["developer_instructions"]
+                self.assertTrue(instructions.strip())
                 self.assertIn(name, policy)
                 self.assertEqual(
                     agent["model"],
@@ -101,9 +127,26 @@ class FleetTests(unittest.TestCase):
                     agent["model_reasoning_effort"],
                     "high" if role == "reasoning" else "medium",
                 )
-                if role in {"validation", "reasoning"}:
-                    self.assertEqual(agent["sandbox_mode"], "read-only")
+                expected_sandbox = (
+                    "read-only" if role in READONLY_ROLES else "workspace-write"
+                )
+                self.assertEqual(agent["sandbox_mode"], expected_sandbox)
+                self.assertIn("Markdown", instructions)
+                self.assertIn("docstrings", instructions)
+                if role in WRITER_ROLES:
+                    own_src = f"src/veupov/{role}/"
+                    own_tests = f"tests/{role}/"
+                    self.assertIn(own_src, instructions)
+                    self.assertIn(own_tests, instructions)
+                    for other_role in WRITER_ROLES - {role}:
+                        self.assertNotIn(f"src/veupov/{other_role}/", instructions)
+                        self.assertNotIn(f"tests/{other_role}/", instructions)
+                if role != "reasoning":
+                    self.assertIn("Required Handoff:", instructions)
+                    self.assertIn("Executed Checks", instructions)
+                    self.assertIn("coordinator to dispatch veupov_reasoning", instructions)
 
+    @unittest.skipUnless(shutil.which("codex"), "codex CLI not installed on PATH")
     def test_codex_discovers_fleet(self):
         prompt = json.loads(
             subprocess.check_output(
