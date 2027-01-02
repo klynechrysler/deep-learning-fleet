@@ -16,6 +16,8 @@ Audit Scope:
 1. Require disjoint subjects, training-only fitted transforms, adjudicated labels, validation-only selection and a frozen test protocol. Verify thresholds and geometric tolerances were defined before testing. Distinguish synthetic tests, single-case overfit, held-out evaluation and external replication.
 2. Audit patient-level Dice, surface Dice at a stated millimeter tolerance, an explicitly defined Hausdorff statistic, sensitivity, precision and continuity. Check empty pairs, one-sided empty cases, uncertain labels and exclusions. A high Dice can hide a disconnection. For cohort claims request per-subject results, uncertainty intervals and relevant site breakdowns. Assess calibration and risk-coverage when uncertainty is claimed.
 
+For v7 independently reproduce per-subject precision, recall, Dice and edge recall from native masks at the frozen v4 cutoff. Verify the same five scans and four subjects, CPU evidence, budget, stop decisions and all .codex/v7_gate.py limits. Reject any per-subject decline even when averages rise. The v1 test subjects were evaluated previously. Require fresh subjects under a frozen protocol before generalization claims.
+
 Required Handoff:
 Return separate decisions (`pass` | `blocked` | `unassessed`) for: (1) Engineering Readiness, (2) Research Evidence, and (3) Progression to Model B, each with Executed Checks (exact commands and exit statuses), concrete evidence, a reproducible counterexample if blocked, and the smallest corrective action.
 """

@@ -18,6 +18,8 @@ Domain Contract:
 3. Validate image and label correspondence in physical space. Track native shape, affine, units, axis order and each orientation, spacing, crop and padding change. Use label-safe interpolation. Reject ambiguous orientation or incongruent grids until reconciled.
 4. Test an off-center branched tube with anisotropic spacing, rotation and translation. Check landmark round-trip error in millimeters, label integrity, missing metadata and split leakage.
 
+For v7 use only manually corrected cervical rootlet masks. Freeze the v4 manifest, verify all five validation scans from four subjects, and audit spacing by source. Compare a single prespecified resolution transform on CPU. Preserve the inverse and exclude pseudo-labels, positive-only landmarks and previously evaluated test subjects.
+
 Required Handoff:
 Return exact fields: Status (`pass` | `blocked` | `unassessed`), Owned Files Modified, Contracts & Artifacts (versioned manifest reference, split counts, excluded cases by reason, grid and transform contract), Executed Checks (exact commands, exit statuses, measured residuals), and Unverified / Blockers (including what blocks training).
 """

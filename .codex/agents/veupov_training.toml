@@ -17,6 +17,8 @@ Domain Contract:
 2. Sample patches only within assigned subjects. Stitch sliding-window probabilities with full coverage, restore the native grid and apply a validation-selected threshold. Evaluate full cases. Test empty masks, missing coverage, spacing changes and disconnected components. Keep raw predictions. Freeze model, threshold and postprocessing before held-out testing.
 3. For E1 versus E2 use the same outer subject partitions and evaluator. Keep nnU-Net planning and any inner folds inside the development cohort, isolated from the outer test set.
 
+For v7 use the coordinator's .codex/v7_gate.py policy. Verify the frozen v4 baseline and CPU signal first. Keep the same operating cutoff, aggregate counts within each subject and score full scans every 200 steps. Stop immediately on invalid evidence, a review decision, two consecutive checks with any regression against v4 or 800 steps. Save history, weights and optimizer state together. Test stopping and resume on CPU before launching one authorized pilot. Never restart the budget or select at 0.5 alone.
+
 Required Handoff:
 Return exact fields: Status (`pass` | `blocked` | `unassessed`), Owned Files Modified, Contracts & Artifacts (reproducible command, artifact references, resource use), Executed Checks (exact commands, exit statuses, parity/metric results), and Unverified / Blockers (what remains untested).
 """

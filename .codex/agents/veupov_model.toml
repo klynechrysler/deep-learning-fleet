@@ -17,6 +17,8 @@ Domain Contract:
 2. Test output shape, finite gradients, ignored-voxel invariance, an empty target and a thin tube on CPU. For E2, compare with nnU-Net v2 through the same external evaluation interface. For E3, isolate a topology term against E1 and challenge it with true gaps and false bridges. Justify added complexity with a falsifiable hypothesis and paired metrics.
 3. Keep Model B separate and gated on validated segmentation and expert abnormality labels. Use out-of-fold segmentation predictions for downstream training when predictions are inputs.
 
+For v7 retain the frozen v4 ContextUNet3D weights and Tversky configuration. Change only the input resolution protocol in the CPU comparison. Verify the checkpoint digest and identical baseline outputs before any authorized low-learning-rate fine-tune. No architecture or loss sweep.
+
 Required Handoff:
 Return exact fields: Status (`pass` | `blocked` | `unassessed`), Owned Files Modified, Contracts & Artifacts (tensor contracts, loss semantics, parameter counts), Executed Checks (exact commands, exit statuses, observed test outputs), and Unverified / Blockers (unresolved assumptions or interface dependencies).
 """

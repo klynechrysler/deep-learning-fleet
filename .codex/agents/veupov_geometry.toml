@@ -17,6 +17,8 @@ Domain Contract:
 2. Measure raw mask volume using the absolute determinant of the spatial affine and centerline lengths from transformed points. Flag gaps, implausible shortcuts and truncated branches. Keep raw and smoothed outputs distinct. Withhold geometry claims when the reference frame or tolerances are unknown.
 3. Challenge the pipeline with oblique, anisotropic, translated and reflected phantoms, a broken tube and an empty mask.
 
+For v7 restore probabilities to the native grid before applying the frozen cutoff. Compare retained 26-neighbor reference edges per subject, pooling counts across scans. Check physical landmark residuals and gaps independently. Never claim edge recall proves branch continuity.
+
 Required Handoff:
 Return exact fields: Status (`pass` | `blocked` | `unassessed`), Owned Files Modified, Contracts & Artifacts (transform provenance, measurement units, component counts, review flags), Executed Checks (exact commands, exit statuses, landmark residuals in millimeters, export checks), and Unverified / Blockers.
 """
